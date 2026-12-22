@@ -13,11 +13,14 @@
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-ai-card/main/images/icon.svg" alt="Local AI Card" width="120"></p>
 
 <p align="center">
+  <a href="https://localai.io"><img src="https://raw.githubusercontent.com/juju35/ha-ai-card/main/images/localai_monitor.png" alt="LocalAI" height="48"></a>&nbsp;&nbsp;
   <a href="https://ollama.com"><img src="https://raw.githubusercontent.com/juju35/ha-ai-card/main/images/ollama.png" alt="Ollama" height="48"></a>&nbsp;&nbsp;
   <a href="https://www.home-assistant.io/integrations/glances/"><img src="https://raw.githubusercontent.com/juju35/ha-ai-card/main/images/glances.png" alt="Glances" height="48"></a>
 </p>
 
 The server that runs your **AI models at home**: what fills the video memory, the models loaded and the time they have left, the graphics card, and what waits on the disk.
+
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-ai-card&category=plugin)
 
 | Card | Type | What it shows |
 |---|---|---|
@@ -48,7 +51,7 @@ LocalAI Monitor is found by itself; the others take a few lines of YAML:
 
 | | Integration | What the cards show |
 |:---:|---|---|
-| | [LocalAI Monitor](https://github.com/loryanstrant/HA-LocalAI-Monitor) | The models running and installed, the memory |
+| <img src="https://raw.githubusercontent.com/juju35/ha-ai-card/main/images/localai_monitor.png" alt="LocalAI Monitor" width="16"> | [LocalAI Monitor](https://github.com/loryanstrant/HA-LocalAI-Monitor) | The models running and installed, the memory |
 | <img src="https://raw.githubusercontent.com/juju35/ha-ai-card/main/images/ollama.png" alt="Ollama" width="16"> | [Ollama](https://ollama.com) (through [REST](https://www.home-assistant.io/integrations/rest/) sensors, see [Ollama](#ollama)) | The models in memory with their size and time left, the models on disk |
 | <img src="https://raw.githubusercontent.com/juju35/ha-ai-card/main/images/glances.png" alt="Glances" width="16"> | [Glances](https://www.home-assistant.io/integrations/glances/) (built in) | The graphics card: its memory, use and temperature |
 | | [Any sensor](https://www.home-assistant.io/integrations/template/) (by hand) | The power, the speed, the queue |
@@ -136,11 +139,11 @@ memory_total: 24
 | `temperature`, `power` | string |  | Its temperature and its power |
 | `speed` | string |  | The speed, in tokens per second |
 | `queue` | string |  | The requests waiting |
-| `busy` | string |  | A binary sensor that is on while the server answers; by default, the use of the card or the queue tell |
+| `busy` | string |  | A binary sensor that is on while the server answers; by default, the use of the card or the queue tell — **YAML only** |
 | `load`, `unload` | string |  | A script, or an action such as `rest_command.ollama_load`: it gets the model's name in `model`. Without it, no button |
 | `busy_above` | number | `15` | *Answering* from this use of the graphics card (%) |
 | `full_above` | number | `95` | *Memory full* from this level (%) |
-| `servers` | list |  | Several servers (YAML only): each takes a `name` and the options above from `models` to `unload` |
+| `servers` | list |  | Several servers: each takes a `name` and the options above from `models` to `unload` — **YAML only** |
 | `title` | string | `Local AI` | Card title |
 | `show_title` | boolean | `true` | Show the title |
 | `show_subtitle` | boolean | `true` | The line under the title |
@@ -193,6 +196,24 @@ recorder:
     entities:
       - sensor.ollama_models
       - sensor.ollama_disk
+```
+
+### A notification
+
+The card only shows while it is open. For a message on the phone when the graphics card overheats, an automation next to it, with your own entities:
+
+```yaml
+automation:
+  - alias: AI server too hot
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.server_gpu_temperature
+        above: 85
+        for: "00:05:00"
+    actions:
+      - action: notify.notify
+        data:
+          message: "The AI server's graphics card is at {{ states('sensor.server_gpu_temperature') }} °C"
 ```
 
 ## Screenshots
