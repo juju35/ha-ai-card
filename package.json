@@ -1,6 +1,6 @@
 {
   "name": "ha-ai-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Illustrated Lovelace card for a local AI server in Home Assistant: video memory by model, models loaded and on disk, GPU, speed and queue.",
   "repository": {
     "type": "git",
