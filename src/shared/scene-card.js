@@ -4,6 +4,7 @@
 import { RcCard } from "./base-card.js";
 import { rcEsc, rcMemo, rcMoreInfo } from "./helpers.js";
 import { rcOutside, watchOutside } from "./overviews.js";
+import { rcOn } from "./in-place-redraw.js";
 
 // The clocks and countdowns are drawn again every 30 s.
 const RC_TICK = 30 * 1000;
@@ -313,14 +314,14 @@ export class RcSceneCard extends RcCard {
     const body = mini ? this._figs(this._figures(m)) : m.hint ? `<div class="hint">${rcEsc(m.hint)}</div>` : this._body(m);
     const status = m.none ? "" : this._status(m);
     const head = this._head(m, m.none && mini ? m.hint : this._sub(m), status);
-    if (!this._changed([m.state, head, body])) return;
+    if (!this._changed([m.state, this._dark(), head, body])) return;
     this._paint(m.state, head + body, "", `${this._dark() ? " dk" : ""}${body ? "" : " alone"}`);
     this._fitPill();
   }
 
   _bindAfter(root) {
     const on = (sel, fn) => {
-      for (const b of root.querySelectorAll(sel) || []) b.addEventListener("click", () => fn(b.dataset));
+      for (const b of root.querySelectorAll(sel) || []) rcOn(b, "click", () => fn(b.dataset));
     };
     on("[data-id]", (d) => rcMoreInfo(this, d.id));
     on("[data-fold]", (d) => {
